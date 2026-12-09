@@ -9,7 +9,7 @@ permissions:
 jobs:
   save:
     runs-on: ubuntu-latest
-    cache-mode: none
+    cache-mode: read
     steps:
       - name: Try to restore
         id: restore
