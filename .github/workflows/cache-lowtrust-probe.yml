@@ -1,0 +1,31 @@
+name: Cache low-trust probe
+
+# Not part of the exercise: public-repo substitute for pull_request_target.
+on:
+  workflow_run:
+    workflows: [Cache trusted]
+    types: [completed]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show cache mode
+        run: echo "ACTIONS_CACHE_MODE in run step='${ACTIONS_CACHE_MODE:-<unset>}'"
+      - name: Create data
+        run: mkdir -p demo-cache && date > demo-cache/created.txt
+      - uses: actions/cache@v6
+        with:
+          path: demo-cache
+          key: demo-${{ github.event_name }}-${{ github.run_id }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci

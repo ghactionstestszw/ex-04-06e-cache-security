@@ -1,0 +1,18 @@
+name: Cache trusted
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create data
+        run: mkdir -p demo-cache && date > demo-cache/created.txt
+      - uses: actions/cache@v6
+        with:
+          path: demo-cache
+          key: demo-${{ github.event_name }}-${{ github.run_id }}
