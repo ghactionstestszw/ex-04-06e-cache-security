@@ -3,7 +3,7 @@ name: Cache low-trust probe
 # Not part of the exercise: public-repo substitute for pull_request_target.
 on:
   workflow_run:
-    workflows: [Cache trusted]
+    workflows: [Cache trusted, PR CI]
     types: [completed]
   issue_comment:
     types: [created]
@@ -17,7 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Show cache mode
-        run: echo "ACTIONS_CACHE_MODE in run step='${ACTIONS_CACHE_MODE:-<unset>}'"
+        run: echo "ACTIONS_CACHE_MODE in run step='${ACTIONS_CACHE_MODE:-<unset>}' wr_event='${{ github.event.workflow_run.event }}'"
+      - name: Cache mode seen by a JS action
+        uses: actions/github-script@v9
+        with:
+          script: core.info(`ACTIONS_CACHE_MODE in JS action='${process.env.ACTIONS_CACHE_MODE}'`)
       - name: Create data
         run: mkdir -p demo-cache && date > demo-cache/created.txt
       - uses: actions/cache@v6
@@ -28,4 +32,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+          cache-dependency-path: probe2/package-lock.json
+      - run: npm ci --cache "$HOME/.npm"
+        working-directory: probe2
