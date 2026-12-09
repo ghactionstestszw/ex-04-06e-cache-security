@@ -2,7 +2,7 @@ name: Reusable build
 on:
   workflow_call:
 
-cache-mode: write
+cache-mode: read
 
 jobs:
   build:
