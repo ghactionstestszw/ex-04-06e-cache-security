@@ -9,8 +9,18 @@ permissions:
 jobs:
   save:
     runs-on: ubuntu-latest
-    cache-mode: read
+    cache-mode: none
     steps:
+      - name: Try to restore
+        id: restore
+        uses: actions/cache/restore@v6
+        with:
+          path: demo-cache
+          key: does-not-exist
+          restore-keys: demo-
+      - run: echo "matched key = '$MATCHED'"
+        env:
+          MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
       - name: Create data
         run: mkdir -p demo-cache && date > demo-cache/created.txt
       - uses: actions/cache@v6
