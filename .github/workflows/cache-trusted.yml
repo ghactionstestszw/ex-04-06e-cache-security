@@ -9,6 +9,7 @@ permissions:
 jobs:
   save:
     runs-on: ubuntu-latest
+    cache-mode: read
     steps:
       - name: Create data
         run: mkdir -p demo-cache && date > demo-cache/created.txt
